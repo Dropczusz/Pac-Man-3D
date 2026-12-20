@@ -126,6 +126,7 @@ void App::start_game() {
     current_state_ = GameState::PLAYING;
     player_lives_ = 3;
     player_score_ = 0;
+    audio_.play_intro();
     glfwSetInputMode(window_, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
     glfwPollEvents();
     if (maze_scene_ != nullptr) {
@@ -322,6 +323,7 @@ void App::process_input() {
         if (!key_escape_pressed_) {
             if (current_state_ == GameState::PLAYING) {
                 current_state_ = GameState::MENU;
+                audio_.stop_intro();
                 glfwSetInputMode(window_, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
                 std::cout << "[STAN] Powrot do menu (MENU).\n";
             } else if (current_state_ == GameState::OPTIONS) {
@@ -371,7 +373,7 @@ int App::run() {
         glfwTerminate();
         return -1;
     }
-
+    audio_.init("assets/audio/");
     std::cout << "[MENU] Wybrano: START (kliknij myszka albo uzyj W/S / strzalek oraz Enter)\n";
 
     //MenuRenderer menu_renderer("assets/fonts/GasoekOne-Regular.ttf");

@@ -18,6 +18,9 @@ add_executable(${PROJECT_NAME}
         src/app/App.h
         src/app/GameState.h
 
+        src/audio/AudioManager.cpp
+        src/audio/AudioManager.h
+
         src/math/Math3D.cpp
         src/math/Math3D.h
 

@@ -7,6 +7,7 @@
 #define APP_H
 
 #include "app/GameState.h"
+#include "audio/AudioManager.h"
 #include "game/MazeScene.h"
 
 struct GLFWwindow;
@@ -49,6 +50,7 @@ private:
     int player_score_;
 
     MazeScene* maze_scene_;
+    AudioManager audio_;
 
     /**
      * @brief Przełącza okno aplikacji między trybem okienkowym a pełnoekranowym.
