@@ -111,6 +111,7 @@ void Pacman::reset() {
     z_ = kPacmanStartZ;
     yaw_rad_ = kDefaultCamYawRad;
     chomp_phase_ = 0.0f;
+    is_moving_= false;
 }
 
 bool Pacman::move_with_collisions(float step_x, float step_z, const MazeCollider& collider) {
@@ -201,6 +202,7 @@ void Pacman::update(float delta_time, GLFWwindow* window, const MazeCollider& co
     const float step_x = fwd_x * kPacmanSpeed * delta_time;
     const float step_z = fwd_z * kPacmanSpeed * delta_time;
     const bool is_moving = move_with_collisions(step_x, step_z, collider);
+    is_moving_ = is_moving;
 
     const float chomp_speed = is_moving ? kPacmanMoveChompSpeed : kPacmanIdleChompSpeed;
     chomp_phase_ += delta_time * chomp_speed;
