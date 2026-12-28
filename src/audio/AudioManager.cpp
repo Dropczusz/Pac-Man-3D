@@ -12,14 +12,19 @@
 struct AudioManager::Impl {
     ma_engine engine;
     ma_sound intro;
+    ma_sound walk;
     bool engine_ok = false;
     bool intro_ok = false;
+    bool walk_ok = false;
 };
 
 AudioManager::AudioManager() : impl_(new Impl()) {
 }
 
 AudioManager::~AudioManager() {
+    if (impl_->walk_ok) {
+        ma_sound_uninit(&impl_->walk);
+    }
     if (impl_->intro_ok) {
         ma_sound_uninit(&impl_->intro);
     }
@@ -43,6 +48,14 @@ bool AudioManager::init(const std::string& audio_dir) {
         std::cerr << "[AUDIO] Brak pliku lub zly format: " << intro_path << "\n";
     }
 
+    const std::string walk_path = audio_dir + "pacman_walk.wav";
+    if (ma_sound_init_from_file(&impl_->engine, walk_path.c_str(), 0, nullptr, nullptr, &impl_->walk) == MA_SUCCESS) {
+        ma_sound_set_looping(&impl_->walk, MA_TRUE);
+        impl_->walk_ok = true;
+    } else {
+        std::cerr << "[AUDIO] Brak pliku lub zly format: " << walk_path << "\n";
+    }
+
     return true;
 }
 
@@ -59,4 +72,16 @@ void AudioManager::stop_intro() {
         return;
     }
     ma_sound_stop(&impl_->intro);
+}
+
+void AudioManager::set_walk_loop(bool active) {
+    if (!impl_->walk_ok) {
+        return;
+    }
+    const bool playing = ma_sound_is_playing(&impl_->walk) == MA_TRUE;
+    if (active && !playing) {
+        ma_sound_start(&impl_->walk);
+    } else if (!active && playing) {
+        ma_sound_stop(&impl_->walk);
+    }
 }

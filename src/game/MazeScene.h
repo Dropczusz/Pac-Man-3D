@@ -91,6 +91,7 @@ public:
      * @date 2026-12-20
      */
     void reset_camera();
+    bool pacman_is_moving() const { return pacman_.is_moving(); }
 
 private:
     Shader* shader_;

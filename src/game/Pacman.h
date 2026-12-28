@@ -45,6 +45,7 @@ public:
     float x() const { return x_; }
     float z() const { return z_; }
     float yaw_rad() const { return yaw_rad_; }
+    bool is_moving() const { return is_moving_; }
 
 private:
     MeshGPU body_mesh_;
@@ -60,6 +61,7 @@ private:
     float z_;
     float yaw_rad_;
     float chomp_phase_;
+    bool is_moving_;
 
     /**
      * @brief Przesuwa Pac-Mana w bieżącym kierunku kardynalnym bez ślizgania się po ścianach.

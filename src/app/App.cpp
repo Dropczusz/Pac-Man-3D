@@ -324,6 +324,7 @@ void App::process_input() {
             if (current_state_ == GameState::PLAYING) {
                 current_state_ = GameState::MENU;
                 audio_.stop_intro();
+                audio_.set_walk_loop(false);
                 glfwSetInputMode(window_, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
                 std::cout << "[STAN] Powrot do menu (MENU).\n";
             } else if (current_state_ == GameState::OPTIONS) {
@@ -408,6 +409,7 @@ int App::run() {
             }
         } else {
             maze_scene.update(delta_time, window_);
+            audio_.set_walk_loop(maze_scene.pacman_is_moving());
             glClearColor(0.02f, 0.03f, 0.07f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             maze_scene.render(width, height);

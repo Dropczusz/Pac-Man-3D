@@ -56,7 +56,8 @@ Pacman::Pacman()
       x_(kPacmanStartX),
       z_(kPacmanStartZ),
       yaw_rad_(kDefaultCamYawRad),
-      chomp_phase_(0.0f) {
+      chomp_phase_(0.0f),
+      is_moving_(false) {
 }
 
 Pacman::~Pacman() {
