@@ -8,6 +8,7 @@
 
 #include "app/GameState.h"
 #include "audio/AudioManager.h"
+#include "audio/AudioSettings.h"
 #include "game/MazeScene.h"
 
 struct GLFWwindow;
@@ -51,6 +52,13 @@ private:
 
     MazeScene* maze_scene_;
     AudioManager audio_;
+    AudioSettings audio_settings_;
+
+    /** @brief Zmienia głośność wybranej pozycji opcji o delta procent*/
+    void change_volume(OptionsOption option, int delta, bool wrap = false);
+
+    /** @brief Przekazuje aktualne ustawienia głośności do silnika audio*/
+    void apply_audio_settings();
 
     /**
      * @brief Przełącza okno aplikacji między trybem okienkowym a pełnoekranowym.
@@ -59,6 +67,7 @@ private:
      * @date 2026-12-20
      */
     void set_fullscreen(bool fullscreen);
+
 
     /**
      * @brief Przełącza grę w tryb rozgrywki, resetuje scenę oraz blokuje kursor myszy dla kamery TPP.

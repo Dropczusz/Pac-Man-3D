@@ -20,6 +20,7 @@ add_executable(${PROJECT_NAME}
 
         src/audio/AudioManager.cpp
         src/audio/AudioManager.h
+        src/audio/AudioSettings.h
 
         src/math/Math3D.cpp
         src/math/Math3D.h

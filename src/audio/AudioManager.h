@@ -1,6 +1,7 @@
 /**
  * @file AudioManager.h
- * @brief Prosty menedżer dźwięku oparty na bibliotece miniaudio (muzyka startowa i dźwięk chodzenia Pac-Mana).
+ * @brief Menedżer dźwięku oparty na miniaudio: muzyka startowa, zapętlony dźwięk chodzenia Pac-Mana
+ *        oraz trzy poziomy głośności (ogólna, muzyka, efekty).
  */
 
 #ifndef AUDIO_MANAGER_H
@@ -38,6 +39,15 @@ public:
      * @param active true, gdy Pac-Man się porusza.
      */
     void set_walk_loop(bool active);
+
+    /** @brief Głośność ogólna (0.0 - 1.0), działa na całość dźwięku. */
+    void set_master_volume(float volume);
+
+    /** @brief Głośność muzyki (0.0 - 1.0). */
+    void set_music_volume(float volume);
+
+    /** @brief Głośność efektów dźwiękowych (0.0 - 1.0). */
+    void set_sfx_volume(float volume);
 
 private:
     struct Impl;

@@ -48,7 +48,7 @@ public:
      * @author Szymon Pawełczyk (39101)
      * @date 2026-12-20
      */
-    void render_options(int selected_index, bool is_fullscreen, int window_width, int window_height) const;
+    void render_options(int selected_index, bool is_fullscreen, int master_percent, int sfx_percent, int music_percent, int window_width, int window_height) const;
 
     /**
      * @brief Renderuje HUD w lewym górnym rogu podczas gry (3 serca życia oraz licznik punktów).

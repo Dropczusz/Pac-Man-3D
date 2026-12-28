@@ -20,8 +20,12 @@ enum class MenuOption {
 
 enum class OptionsOption {
     DISPLAY_MODE = 0,
-    BACK = 1
+    MASTER_VOLUME = 1,
+    SFX_VOLUME = 2,
+    MUSIC_VOLUME = 3,
+    BACK = 4
 };
+constexpr int kOptionsItemCount =5;
 
 struct UiRect {
     float cx;

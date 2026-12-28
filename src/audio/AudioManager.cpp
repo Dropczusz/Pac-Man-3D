@@ -11,9 +11,12 @@
 
 struct AudioManager::Impl {
     ma_engine engine;
+    ma_sound_group music_group;
+    ma_sound_group sfx_group;
     ma_sound intro;
     ma_sound walk;
     bool engine_ok = false;
+    bool groups_ok = false;
     bool intro_ok = false;
     bool walk_ok = false;
 };
@@ -28,6 +31,10 @@ AudioManager::~AudioManager() {
     if (impl_->intro_ok) {
         ma_sound_uninit(&impl_->intro);
     }
+    if (impl_->groups_ok) {
+        ma_sound_group_uninit(&impl_->music_group);
+        ma_sound_group_uninit(&impl_->sfx_group);
+    }
     if (impl_->engine_ok) {
         ma_engine_uninit(&impl_->engine);
     }
@@ -41,15 +48,26 @@ bool AudioManager::init(const std::string& audio_dir) {
     }
     impl_->engine_ok = true;
 
+    if (ma_sound_group_init(&impl_->engine, 0, nullptr, &impl_->music_group) != MA_SUCCESS) {
+        std::cerr << "[AUDIO] Nie udalo sie utworzyc grupy muzyki.\n";
+        return true;
+    }
+    if (ma_sound_group_init(&impl_->engine, 0, nullptr, &impl_->sfx_group) != MA_SUCCESS) {
+        ma_sound_group_uninit(&impl_->music_group);
+        std::cerr << "[AUDIO] Nie udalo sie utworzyc grupy efektow.\n";
+        return true;
+    }
+    impl_->groups_ok = true;
+
     const std::string intro_path = audio_dir + "intro.mp3";
-    if (ma_sound_init_from_file(&impl_->engine, intro_path.c_str(), 0, nullptr, nullptr, &impl_->intro) == MA_SUCCESS) {
+    if (ma_sound_init_from_file(&impl_->engine, intro_path.c_str(), 0, &impl_->music_group, nullptr, &impl_->intro) == MA_SUCCESS) {
         impl_->intro_ok = true;
     } else {
         std::cerr << "[AUDIO] Brak pliku lub zly format: " << intro_path << "\n";
     }
 
     const std::string walk_path = audio_dir + "pacman_walk.wav";
-    if (ma_sound_init_from_file(&impl_->engine, walk_path.c_str(), 0, nullptr, nullptr, &impl_->walk) == MA_SUCCESS) {
+    if (ma_sound_init_from_file(&impl_->engine, walk_path.c_str(), 0, &impl_->sfx_group, nullptr, &impl_->walk) == MA_SUCCESS) {
         ma_sound_set_looping(&impl_->walk, MA_TRUE);
         impl_->walk_ok = true;
     } else {
@@ -83,5 +101,23 @@ void AudioManager::set_walk_loop(bool active) {
         ma_sound_start(&impl_->walk);
     } else if (!active && playing) {
         ma_sound_stop(&impl_->walk);
+    }
+}
+
+void AudioManager::set_master_volume(float volume) {
+    if (impl_->engine_ok) {
+        ma_engine_set_volume(&impl_->engine, volume);
+    }
+}
+
+void AudioManager::set_music_volume(float volume) {
+    if (impl_->groups_ok) {
+        ma_sound_group_set_volume(&impl_->music_group, volume);
+    }
+}
+
+void AudioManager::set_sfx_volume(float volume) {
+    if (impl_->groups_ok) {
+        ma_sound_group_set_volume(&impl_->sfx_group, volume);
     }
 }

@@ -90,15 +90,21 @@ void MenuRenderer::render(int selected_index, int window_width, int window_heigh
  * @author Szymon Pawełczyk (39101)
  * @date 2026-12-20
  */
-void MenuRenderer::render_options(int selected_index, bool is_fullscreen, int window_width, int window_height) const {
-    text_renderer_->render_text_centered("Opcje", 0.0f, 0.48f, window_width, window_height, 1.0f, 1.0f, 0.0f);
+void MenuRenderer::render_options(int selected_index, bool is_fullscreen, int master_percent, int sfx_percent, int music_percent, int window_width, int window_height) const {
+    text_renderer_->render_text_centered("Opcje", 0.0f, 0.58f, window_width, window_height, 1.0f, 1.0f, 0.0f);
 
     const char* mode_label = is_fullscreen ? "Pelny ekran" : "Tryb: Okno";
-    const ButtonItem buttons[2] = {
-        { 0.0f,  0.12f, 0.60f, 0.20f, mode_label },
-        { 0.0f, -0.22f, 0.60f, 0.20f, "Powrot"   }
+    const std::string master_label = "Glosnosc: " + std::to_string(master_percent) + "%";
+    const std::string sfx_label = "Efekty: " + std::to_string(sfx_percent) + "%";
+    const std::string music_label = "Muzyka: " + std::to_string(music_percent) + "%";
+    const ButtonItem buttons[5] = {
+        { 0.0f,  0.32f, 0.70f, 0.15f, mode_label },
+        { 0.0f,  0.14f, 0.70f, 0.15f, master_label.c_str() },
+        { 0.0f, -0.04f, 0.70f, 0.15f, sfx_label.c_str() },
+        { 0.0f, -0.22f, 0.70f, 0.15f, music_label.c_str() },
+        { 0.0f, -0.40f, 0.70f, 0.15f, "Powrot" }
     };
-    render_buttons(buttons, 2, selected_index, window_width, window_height);
+    render_buttons(buttons, 5, selected_index, window_width, window_height);
 }
 
 /**

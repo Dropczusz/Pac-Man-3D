@@ -63,12 +63,15 @@ namespace {
      * @date 2026-12-20
      */
     bool hit_test_options_button(GLFWwindow* window, double xpos, double ypos, OptionsOption& out_option) {
-        static constexpr UiRect kOptionsRects[2] = {
-            { 0.0f,  0.12f, 0.60f, 0.20f },
-            { 0.0f, -0.22f, 0.60f, 0.20f }
+        static constexpr UiRect kOptionsRects[kOptionsItemCount] = {
+            { 0.0f,  0.32f, 0.70f, 0.15f },
+            { 0.0f,  0.14f, 0.70f, 0.15f },
+            { 0.0f, -0.04f, 0.70f, 0.15f },
+            { 0.0f, -0.22f, 0.70f, 0.15f },
+            { 0.0f, -0.40f, 0.70f, 0.15f }
         };
         int idx = 0;
-        if (hit_test_rects(window, xpos, ypos, kOptionsRects, 2, idx)) {
+        if (hit_test_rects(window, xpos, ypos, kOptionsRects, kOptionsItemCount, idx)) {
             out_option = static_cast<OptionsOption>(idx);
             return true;
         }
@@ -120,6 +123,35 @@ void App::set_fullscreen(bool fullscreen) {
         is_fullscreen_ = false;
         std::cout << "[OPCJE] Tryb wyswietlania: OKNO (" << saved_win_w_ << "x" << saved_win_h_ << ")\n";
     }
+}
+
+void App::apply_audio_settings() {
+    audio_.set_master_volume(static_cast<float>(audio_settings_.master_percent) / 100.0f);
+    audio_.set_music_volume(static_cast<float>(audio_settings_.music_percent) / 100.0f);
+    audio_.set_sfx_volume(static_cast<float>(audio_settings_.sfx_percent) / 100.0f);
+}
+
+void App::change_volume(OptionsOption option, int delta, bool wrap) {
+    int* value = nullptr;
+    if (option == OptionsOption::MASTER_VOLUME) {
+        value = &audio_settings_.master_percent;
+    } else if (option == OptionsOption::SFX_VOLUME) {
+        value = &audio_settings_.sfx_percent;
+    } else if (option == OptionsOption::MUSIC_VOLUME) {
+        value = &audio_settings_.music_percent;
+    } else {
+        return;
+    }
+
+    *value += delta;
+    if (*value > 100) {
+        *value = wrap ? 0 : 100;
+    }
+    if (*value < 0) {
+        *value = 0;
+    }
+
+    apply_audio_settings();
 }
 
 void App::start_game() {
@@ -182,6 +214,8 @@ void App::on_mouse_button(int button, int action) {
                     set_fullscreen(!is_fullscreen_);
                 } else if (clicked == OptionsOption::BACK) {
                     current_state_ = GameState::MENU;
+                } else {
+                    change_volume(clicked, 10, true);
                 }
             }
         }
@@ -265,9 +299,8 @@ void App::process_menu_input() {
 void App::process_options_input() {
     if (glfwGetKey(window_, GLFW_KEY_UP) == GLFW_PRESS || glfwGetKey(window_, GLFW_KEY_W) == GLFW_PRESS) {
         if (!key_up_pressed_) {
-            selected_options_item_ = (selected_options_item_ == OptionsOption::DISPLAY_MODE)
-                ? OptionsOption::BACK
-                : OptionsOption::DISPLAY_MODE;
+            const int idx = (static_cast<int>(selected_options_item_) + kOptionsItemCount - 1) % kOptionsItemCount;
+            selected_options_item_ = static_cast<OptionsOption>(idx);
             key_up_pressed_ = true;
         }
     } else {
@@ -276,9 +309,8 @@ void App::process_options_input() {
 
     if (glfwGetKey(window_, GLFW_KEY_DOWN) == GLFW_PRESS || glfwGetKey(window_, GLFW_KEY_S) == GLFW_PRESS) {
         if (!key_down_pressed_) {
-            selected_options_item_ = (selected_options_item_ == OptionsOption::DISPLAY_MODE)
-                ? OptionsOption::BACK
-                : OptionsOption::DISPLAY_MODE;
+            const int idx = (static_cast<int>(selected_options_item_) + kOptionsItemCount + 1) % kOptionsItemCount;
+            selected_options_item_ = static_cast<OptionsOption>(idx);
             key_down_pressed_ = true;
         }
     } else {
@@ -288,16 +320,24 @@ void App::process_options_input() {
     const bool left_down = (glfwGetKey(window_, GLFW_KEY_LEFT) == GLFW_PRESS || glfwGetKey(window_, GLFW_KEY_A) == GLFW_PRESS);
     const bool right_down = (glfwGetKey(window_, GLFW_KEY_RIGHT) == GLFW_PRESS || glfwGetKey(window_, GLFW_KEY_D) == GLFW_PRESS);
     if (left_down) {
-        if (!key_left_pressed_ && selected_options_item_ == OptionsOption::DISPLAY_MODE) {
-            set_fullscreen(!is_fullscreen_);
+        if (!key_left_pressed_) {
+            if (selected_options_item_ == OptionsOption::DISPLAY_MODE) {
+                set_fullscreen(!is_fullscreen_);
+            } else {
+                change_volume(selected_options_item_, -10);
+            }
         }
         key_left_pressed_ = true;
     } else {
         key_left_pressed_ = false;
     }
     if (right_down) {
-        if (!key_right_pressed_ && selected_options_item_ == OptionsOption::DISPLAY_MODE) {
-            set_fullscreen(!is_fullscreen_);
+        if (!key_right_pressed_) {
+            if (selected_options_item_ == OptionsOption::DISPLAY_MODE) {
+                set_fullscreen(!is_fullscreen_);
+            } else {
+                change_volume(selected_options_item_, 10);
+            }
         }
         key_right_pressed_ = true;
     } else {
@@ -308,8 +348,10 @@ void App::process_options_input() {
         if (!key_enter_pressed_) {
             if (selected_options_item_ == OptionsOption::DISPLAY_MODE) {
                 set_fullscreen(!is_fullscreen_);
-            } else {
+            } else if (selected_options_item_ == OptionsOption::BACK) {
                 current_state_ = GameState::MENU;
+            } else {
+                change_volume(selected_options_item_, 10, true);
             }
             key_enter_pressed_ = true;
         }
@@ -375,6 +417,7 @@ int App::run() {
         return -1;
     }
     audio_.init("assets/audio/");
+    apply_audio_settings();
     std::cout << "[MENU] Wybrano: START (kliknij myszka albo uzyj W/S / strzalek oraz Enter)\n";
 
     //MenuRenderer menu_renderer("assets/fonts/GasoekOne-Regular.ttf");
@@ -405,7 +448,7 @@ int App::run() {
             glClearColor(0.08f, 0.10f, 0.18f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT);
             if (width > 0 && height > 0) {
-                menu_renderer.render_options(static_cast<int>(selected_options_item_), is_fullscreen_, width, height);
+                menu_renderer.render_options(static_cast<int>(selected_options_item_), is_fullscreen_,audio_settings_.master_percent, audio_settings_.sfx_percent, audio_settings_.music_percent,width, height);
             }
         } else {
             maze_scene.update(delta_time, window_);
